@@ -1,74 +1,222 @@
 
- <!DOCTYPE html>
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Quiz Application</title>
 
-st.set_page_config(
-    page_title="Python Quiz",
-    page_icon="📝"
-)
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2ff;
+            margin: 0;
+            padding: 20px;
+        }
 
-st.title("Python Quiz Application")
-st.write("Test your Python knowledge!")
+        .container {
+            max-width: 600px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
 
-questions = [
-    {
-        "question": "Which language are we learning?",
-        "options": ["Java", "Python", "C++"],
-        "answer": "Python"
-    },
-    {
-        "question": "Which function displays output?",
-        "options": ["input()", "print()", "type()"],
-        "answer": "print()"
-    },
-    {
-        "question": "Which keyword is used for conditions?",
-        "options": ["if", "for", "def"],
-        "answer": "if"
-    },
-    {
-        "question": "Which symbol is used for comments?",
-        "options": ["//", "#", "/*"],
-        "answer": "#"
-    },
-    {
-        "question": "Which data type stores True or False?",
-        "options": ["int", "str", "bool"],
-        "answer": "bool"
-    }
-]
+        h1 {
+            text-align: center;
+            color: #3730a3;
+        }
 
-with st.form("quiz_form"):
-    answers = []
+        .subtitle {
+            text-align: center;
+            color: #666;
+        }
 
-    for q in questions:
-        choice = st.radio(
-            q["question"],
-            q["options"]
-        )
-        answers.append(choice)
+        .question {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
 
-    submitted = st.form_submit_button("Submit Quiz")
+        .question p {
+            font-weight: bold;
+        }
 
-if submitted:
-    score = 0
+        label {
+            display: block;
+            padding: 10px;
+            margin: 7px 0;
+            background: #e0e7ff;
+            border-radius: 7px;
+            cursor: pointer;
+        }
 
-    for i, q in enumerate(questions):
-        if answers[i] == q["answer"]:
-            score += 1
+        label:hover {
+            background: #c7d2fe;
+        }
 
-    st.subheader("Your Quiz Result")
-    st.success(
-        f"Your Score: {score}/{len(questions)}"
-    )
+        input {
+            margin-right: 8px;
+        }
 
-    percentage = score / len(questions) * 100
-    st.write(f"Percentage: {percentage:.0f}%")
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            cursor: pointer;
+        }
 
-    if score == 5:
-        st.balloons()
-        st.write("Excellent! All answers are correct!")
-    elif score >= 3:
-        st.write("Good job! Keep practising.")
-    else:
-        st.write("Keep learning. You can improve!")
-        
+        button:hover {
+            background: #3730a3;
+        }
+
+        #result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #dcfce7;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        #result h2 {
+            color: #166534;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📝 Python Quiz</h1>
+
+    <p class="subtitle">
+        Test your Python knowledge!
+    </p>
+
+    <form id="quizForm">
+
+        <div class="question">
+            <p>1. Which language are we learning?</p>
+
+            <label><input type="radio" name="q1" value="Java"> Java</label>
+            <label><input type="radio" name="q1" value="Python"> Python</label>
+            <label><input type="radio" name="q1" value="C++"> C++</label>
+        </div>
+
+        <div class="question">
+            <p>2. Which function displays output?</p>
+
+            <label><input type="radio" name="q2" value="input()"> input()</label>
+            <label><input type="radio" name="q2" value="print()"> print()</label>
+            <label><input type="radio" name="q2" value="type()"> type()</label>
+        </div>
+
+        <div class="question">
+            <p>3. Which keyword is used for conditions?</p>
+
+            <label><input type="radio" name="q3" value="if"> if</label>
+            <label><input type="radio" name="q3" value="for"> for</label>
+            <label><input type="radio" name="q3" value="def"> def</label>
+        </div>
+
+        <div class="question">
+            <p>4. Which symbol is used for comments?</p>
+
+            <label><input type="radio" name="q4" value="//"> //</label>
+            <label><input type="radio" name="q4" value="#"> #</label>
+            <label><input type="radio" name="q4" value="/*"> /*</label>
+        </div>
+
+        <div class="question">
+            <p>5. Which data type stores True or False?</p>
+
+            <label><input type="radio" name="q5" value="int"> int</label>
+            <label><input type="radio" name="q5" value="str"> str</label>
+            <label><input type="radio" name="q5" value="bool"> bool</label>
+        </div>
+
+        <button type="submit">Submit Quiz</button>
+
+    </form>
+
+    <div id="result">
+        <h2>Your Quiz Result 🎉</h2>
+        <h3 id="score"></h3>
+        <p id="percentage"></p>
+        <p id="message"></p>
+        <button onclick="location.reload()">Try Again</button>
+    </div>
+
+</div>
+
+<script>
+
+    const correctAnswers = {
+        q1: "Python",
+        q2: "print()",
+        q3: "if",
+        q4: "#",
+        q5: "bool"
+    };
+
+    document.getElementById("quizForm")
+    .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        let score = 0;
+
+        for (let question in correctAnswers) {
+
+            let selected = document.querySelector(
+                'input[name="' + question + '"]:checked'
+            );
+
+            if (selected && selected.value === correctAnswers[question]) {
+                score++;
+            }
+        }
+
+        let percentage = (score / 5) * 100;
+
+        document.getElementById("score").innerText =
+            "Your Score: " + score + "/5";
+
+        document.getElementById("percentage").innerText =
+            "Percentage: " + percentage + "%";
+
+        let message = "";
+
+        if (score === 5) {
+            message = "Excellent! All answers are correct! 🏆";
+        } else if (score >= 3) {
+            message = "Good job! Keep practising! 👏";
+        } else {
+            message = "Keep learning. You can improve! 💪";
+        }
+
+        document.getElementById("message").innerText = message;
+
+        document.getElementById("result").style.display = "block";
+
+        document.getElementById("result").scrollIntoView({
+            behavior: "smooth"
+        });
+
+    });
+
+</script>
+
+</body>
+ </html>
+ 
